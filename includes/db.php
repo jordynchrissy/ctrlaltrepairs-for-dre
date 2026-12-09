@@ -1,19 +1,32 @@
 <?php
-try {
-    $c=require (is_file(dirname(__DIR__).'/config.php')?dirname(__DIR__).'/config.php':dirname(__DIR__).'/config.example.php');
-    foreach (['host','port','name','user','password','ca'] as $k) {
-        $v=getenv('DB_'.strtoupper($k));
-        if ($v!==false)$c[$k]=$v;
-    }
-    $opts=[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false];
-    if ($c['ca']) {
-        $opts[PDO::MYSQL_ATTR_SSL_CA]=$c['ca'];
-        $opts[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT]=true;
-    }
-    $db=new PDO('mysql:host='.$c['host'].';port='.$c['port'].';dbname='.$c['name'].';charset=utf8mb4',$c['user'],$c['password'],$opts);
-    $db->exec("SET time_zone = '-04:00'");
-    if (isset($_SESSION['uid']))$me=q('SELECT id,name,email,role FROM users WHERE id=?',[$_SESSION['uid']])->fetch(PDO::FETCH_ASSOC);
-}catch(Throwable $x) {
-    $error='Database unavailable. Check the setup instructions and configuration.';
-    $db=null;
+
+$dbHost = getenv("DB_HOST") ?: "mysql-193c2dec-jordynchrissy.f.aivencloud.com";
+$dbPort = getenv("DB_PORT") ?: "25298";
+$dbName = getenv("DB_NAME") ?: "ctrlaltrepairs_db";
+$dbUsername = getenv("DB_USER") ?: "avnadmin";
+$dbPassword = getenv("DB_PASSWORD") ?: "AVNS_br7NgQfvyh8Wnoqunou";
+
+$options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false
+];
+
+if ($dbHost !== "localhost") {
+    $options[PDO::MYSQL_ATTR_SSL_CA] = __DIR__ . "/ca.pem";
+    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
 }
+
+try {
+    $pdo = new PDO(
+        "mysql:host=$dbHost;port=$dbPort;dbname=$dbName;charset=utf8mb4",
+        $dbUsername,
+        $dbPassword,
+        $options
+    );
+} catch (PDOException $e) {
+    error_log("Ctrl+Alt+Repairs database error: " . $e->getMessage());
+    http_response_code(500);
+    exit("Sorry, Ctrl+Alt+Repairs couldn't connect to the database.");
+}
+?>
