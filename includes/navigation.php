@@ -1,4 +1,3 @@
-
 <?php
 
 // Navigation pages and their destinations
