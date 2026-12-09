@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ctrl+Alt+Repairs</title><link rel="stylesheet" href="css/style.css"><script defer src="css/app.js"></script></head><body class="<?=isset($pref['animations'])&&!$pref['animations']?'still':''?>" data-cursor="<?=($pref['cursor_effects']??1)?'1':'0'?>">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ctrl+Alt+Repairs</title><link rel="stylesheet" href="css/style.css"><script defer src="js/app.js"></script></head><body class="<?=isset($pref['animations'])&&!$pref['animations']?'still':''?>" data-cursor="<?=($pref['cursor_effects']??1)?'1':'0'?>">
 <header><a class="brand" href="index.php"><svg class="identity" viewBox="0 0 64 64" width="36" height="36" stroke="currentColor" stroke-width="9"><path d="M32 3V61M3 32H61M11 11L53 53M53 11L11 53"/></svg>
 <div>CTRL+ALT<br>REPAIRS.</div></a><time id="clock"></time>
 </header>
