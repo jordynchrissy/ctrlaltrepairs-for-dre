@@ -46,13 +46,49 @@ function notify($u,$t,$m) {
     q('INSERT INTO notifications(user_id,title,message) VALUES(?,?,?)',[$u,$t,$m]);
 }
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
-$db=null;
-$error='';
-$me=null;
-$p=$page??'Home';
-require __DIR__.'/db.php';
-$uid=$me['id']??0;
-$admin=($me['role']??'')==='admin';
+
+/* =========================================
+   APPLICATION INITIALIZATION
+========================================= */
+
+$db = null;
+$error = '';
+$me = null;
+$p = $page ?? 'Home';
+
+// Establish database connection
+require __DIR__ . '/db.php';
+
+
+/* =========================================
+   USER AUTHENTICATION
+========================================= */
+
+// Retrieve the signed-in user's information
+if ($db && !empty($_SESSION['uid'])) {
+
+    $statement = $db->prepare(
+        'SELECT id, name, email, role, created_at
+         FROM users
+         WHERE id = ?'
+    );
+
+    $statement->execute([
+        $_SESSION['uid']
+    ]);
+
+    $me = $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+
+    // Remove invalid sessions
+    if (!$me) {
+        unset($_SESSION['uid']);
+    }
+}
+
+// Initialize user permissions
+$uid = (int) ($me['id'] ?? 0);
+$admin = ($me['role'] ?? '') === 'admin';
+
 require __DIR__.'/actions.php';
 $pref=$uid&&$db?q('SELECT * FROM user_preferences WHERE user_id=?',[$uid])->fetch():null;
 // Return all matching database records.
