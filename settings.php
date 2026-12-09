@@ -1,4 +1,8 @@
 <?php
+
+echo 'SETTINGS PAGE TEST';
+exit;
+
 $page='Settings';
 require __DIR__.'/includes/bootstrap.php';
 require __DIR__.'/includes/header.php';
